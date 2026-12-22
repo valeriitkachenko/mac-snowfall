@@ -1,42 +1,51 @@
 # mac-snowfall
 
-Snowfall is a small menu bar app that makes it snow on your Mac. Snow falls over the
-screen, settles on top of your windows, and now and then a little animal comes by to
-sweep it off.
+Snowfall is a menu bar app that makes it snow on your Mac. Snow settles on top of your
+windows, and now and then a small animal comes by to sweep it off.
 
-- Four snow styles, five flake sizes, and settings for amount and wind
-- Snow builds up on window tops and along the bottom of the screen
-- It follows windows as you drag them, and crumbles off when you minimise them
-- Pick a raccoon, cat, bear or reindeer to do the sweeping
-- Clicks pass straight through, and the snow stays behind the Dock and menu bar
+![A raccoon sweeping snow off the top of a window](docs/raccoon-sweeping-snow.png)
 
-It reads the position and size of your windows, never what is in them, and needs no
-special permissions.
+- Snow builds up on windows and along the bottom of the screen.
+- It moves with a window you drag, and falls off one you minimise.
+- A raccoon, cat, bear or deer does the sweeping.
+- You choose the flake style and size, the amount of snow and the wind.
+- Clicks go straight through the snow, and it stays behind the Dock and menu bar.
 
-## Build and run
+Snowfall needs no special permissions. It reads where your windows are, never what is in
+them.
 
-You need Apple's Command Line Tools (`xcode-select --install`). Xcode is not required.
+## Install
+
+You need Apple's Command Line Tools, but not Xcode:
+
+```sh
+xcode-select --install
+```
+
+Then build and open the app:
 
 ```sh
 ./build.sh
 open Snowfall.app
 ```
 
-Click the snowflake in the menu bar for settings, or to quit.
+Built and tested on macOS 27.2 with Apple silicon.
 
-Built and tested on macOS 27.2 with Apple silicon. The app needs macOS at least as new
-as the one it was built on.
+## Use
 
-## Code
+Click the snowflake in the menu bar to change the snow, pick an animal, clear the snow or
+quit.
 
-| File | What it does |
+## Find your way around the code
+
+Everything is in `Sources`. `AppDelegate.swift` ties the parts together.
+
+| Part | Files |
 | --- | --- |
-| `main.swift` | Starts the app and connects everything |
-| `Snow.swift` | Falling flakes: styles, sizes, amount and wind |
-| `Pile.swift` | How snow settles and builds up |
-| `WindowSnow.swift` | Snow and animals on top of windows |
-| `WindowTracker.swift` | Follows windows as they move, resize and minimise |
-| `Sweeper.swift` | How an animal walks and sweeps |
-| `AnimalArt.swift` | Draws the animals |
-| `Panel.swift` | The menu bar panel |
-| `Settings.swift` | Saved settings |
+| Falling snow | `Snowfall`, `SnowDepth`, `FlakeArt` |
+| Snow that settles | `Pile`, `PileCanvas` |
+| Snow on windows | `WindowSnow`, `WindowDrift`, `CrumblingSnow` |
+| Following windows | `WindowTracker`, `WindowMotion`, `DesktopWindow` |
+| Drawing over the screen | `OverlayWindow`, `SnowHost` |
+| Animals | `Sweeper`, `AnimalArt`, `AnimalPainter`, `AnimalPalette` |
+| Settings and panel | `Settings`, `SnowOptions`, `Panel`, `PanelControls`, `PictureTile`, `SnowPreview` |
