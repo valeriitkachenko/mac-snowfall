@@ -6,10 +6,7 @@ final class OverlayWindow: NSWindow {
 
     init(screen: NSScreen, settings: Settings, ground: CALayer) {
         let bounds = CGRect(origin: .zero, size: screen.frame.size)
-        let windowSnow = CALayer()
-        windowSnow.frame = bounds
-        host = SnowHost(layer: windowSnow, frame: screen.frame,
-                        menuBarBottom: screen.visibleFrame.maxY, ground: ground)
+        host = SnowHost(ground: ground, frame: screen.frame, menuBarBottom: screen.visibleFrame.maxY)
         super.init(contentRect: screen.frame, styleMask: .borderless, backing: .buffered, defer: false)
 
         isReleasedWhenClosed = false
@@ -26,8 +23,9 @@ final class OverlayWindow: NSWindow {
             size: bounds.size, amount: settings.amount, wind: settings.wind,
             flakeSize: settings.flakeSize, style: settings.style))
         ground.mask = nil
-        view.layer?.addSublayer(ground)
-        view.layer?.addSublayer(windowSnow)
+        for layer in [host.ground, host.windowSnow, host.lights, host.animals] {
+            view.layer?.addSublayer(layer)
+        }
         contentView = view
         setFrame(screen.frame, display: true)
     }

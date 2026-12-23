@@ -16,6 +16,7 @@ struct SnowPreview: View {
                     if settings.isSnowing { drawSnow(in: context, size: size, time: time) }
                     drawShadeBehindTitle(in: context, size: size)
                     drawSnowyHill(in: context, size: size)
+                    if settings.hasFairyLights { drawLights(in: context, size: size, time: isAnimating ? time : 0) }
                     if settings.sweepsWindows { drawAnimal(in: context, size: size, time: time) }
                 }
             }
@@ -70,6 +71,41 @@ struct SnowPreview: View {
         let gradient = Gradient(colors: [.white, Color(red: 0.80, green: 0.88, blue: 0.98)])
         context.fill(hill, with: .linearGradient(gradient, startPoint: CGPoint(x: 0, y: size.height - 18),
                                                  endPoint: CGPoint(x: 0, y: size.height)))
+    }
+
+    /// The lights hang from the top edge, whichever sides they are on for windows.
+    private func drawLights(in context: GraphicsContext, size: CGSize, time: TimeInterval) {
+        let art = FairyLightArt.of(settings.lightStyle)
+        let scaleBelowTitle: CGFloat = 0.75
+        let scale = settings.lightSize.scale * scaleBelowTitle
+        let count = Int(size.width / settings.lightSize.spacing)
+        let spacing = size.width / CGFloat(count)
+
+        var wire = Path()
+        wire.move(to: .zero)
+        for index in 0 ..< count {
+            let start = CGFloat(index) * spacing
+            wire.addQuadCurve(to: CGPoint(x: start + spacing, y: 0), control: CGPoint(x: start + spacing / 2, y: 5))
+        }
+        context.stroke(wire, with: .color(Color(cgColor: art.wireColor)), lineWidth: 1.1)
+
+        for index in 0 ..< count {
+            let kind = index % FairyLightArt.kindCount
+            let light = art.lights[kind]
+            var hanging = context
+            hanging.translateBy(x: (CGFloat(index) + 0.5) * spacing, y: 2.5)
+            hanging.scaleBy(x: scale, y: scale)
+            hanging.rotate(by: .degrees(180))
+            hanging.draw(Image(decorative: light.bulb, scale: 1),
+                         in: CGRect(x: -art.bulbSize.width / 2, y: -art.bulbSize.height,
+                                    width: art.bulbSize.width, height: art.bulbSize.height))
+            let phase = time / settings.twinkle.period + Double(kind) / Double(FairyLightArt.kindCount)
+            hanging.opacity = settings.twinkle.brightness(at: phase)
+            hanging.draw(Image(decorative: light.glow, scale: 1),
+                         in: CGRect(origin: CGPoint(x: -FairyLightArt.glowDiameter / 2,
+                                                    y: -art.glowDistance - FairyLightArt.glowDiameter / 2),
+                                    size: FairyLightArt.glowSize))
+        }
     }
 
     private func drawAnimal(in context: GraphicsContext, size: CGSize, time: TimeInterval) {

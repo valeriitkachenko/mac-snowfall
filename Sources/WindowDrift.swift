@@ -56,9 +56,9 @@ final class WindowDrift {
         placeSnow(on: window, behind: nearerWindows, in: host)
         placeStage(on: window, behind: nearerWindows, in: host)
         isHidden = false
-        if snow.superlayer !== host.layer {
-            host.layer.addSublayer(snow)
-            host.layer.addSublayer(stage)
+        if snow.superlayer !== host.windowSnow {
+            host.windowSnow.addSublayer(snow)
+            host.animals.addSublayer(stage)
         }
     }
 

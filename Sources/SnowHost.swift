@@ -1,11 +1,14 @@
 import QuartzCore
 
-/// Where snow is drawn on one display. Frames are in screen coordinates.
+/// The layers of one display, from back to front. Frames are in screen coordinates.
 struct SnowHost {
-    let layer: CALayer
+    let ground: CALayer
+    let windowSnow = CALayer()
+    let lights = CALayer()
+    let animals = CALayer()
+
     let frame: CGRect
     let menuBarBottom: CGFloat
-    let ground: CALayer
 
     func overlap(with window: CGRect) -> CGFloat {
         let shared = frame.intersection(window)
@@ -22,6 +25,13 @@ struct SnowHost {
         let mask = CAShapeLayer()
         mask.path = .visiblePart(of: strip, behind: windows, relativeTo: frame.origin)
         ground.mask = mask
+    }
+}
+
+extension [SnowHost] {
+    func mostCovered(by window: CGRect) -> SnowHost? {
+        self.max { $0.overlap(with: window) < $1.overlap(with: window) }
+            .flatMap { $0.overlap(with: window) > 0 ? $0 : nil }
     }
 }
 

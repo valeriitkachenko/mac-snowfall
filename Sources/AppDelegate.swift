@@ -7,6 +7,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
 
     private let settings = Settings()
     private let windowSnow = WindowSnow()
+    private let windowLights = WindowLights()
     private let tracker = WindowTracker()
     private var overlays: [OverlayWindow] = []
     /// Outlives the overlays, so changing a setting does not clear the snow.
@@ -32,6 +33,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         switch change {
         case .snow:
             rebuildOverlays()
+        case .lights:
+            if settings.isSnowingOverWindows { updateLights(around: DesktopWindow.allOnScreen()) }
         case .sweeper:
             windowSnow.animal = settings.animal
             if !settings.sweepsWindows { windowSnow.endVisit() }
@@ -48,8 +51,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         tracker.isOn = settings.isSnowingOverWindows
         if !settings.isSnowGatheringOnWindows { windowSnow.endVisit() }
         if settings.isSnowingOverWindows {
-            windowSnow.redraw(DesktopWindow.allOnScreen(), on: overlays.map(\.host),
-                              showsDrifts: settings.snowsOnWindows)
+            let windows = DesktopWindow.allOnScreen()
+            windowSnow.redraw(windows, on: overlays.map(\.host), showsDrifts: settings.snowsOnWindows)
+            updateLights(around: windows)
         }
     }
 
@@ -88,6 +92,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         motion.losingSnow.forEach(windowSnow.dropSnow)
         windowSnow.update(motion.windows, on: overlays.map(\.host),
                           showsDrifts: settings.snowsOnWindows, isMoving: motion.isMoving)
+        updateLights(around: motion.windows)
+    }
+
+    private func updateLights(around windows: [DesktopWindow]) {
+        windowLights.update(settings.hasFairyLights ? windows : [], on: overlays.map(\.host),
+                            look: settings.lightsLook)
     }
 
     private func clearSnow() {

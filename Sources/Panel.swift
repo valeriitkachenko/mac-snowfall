@@ -18,6 +18,7 @@ struct Panel: View {
             VStack(spacing: 14) {
                 Picker("Page", selection: $tabs.selected) {
                     Text("Snow").tag(TabSelection.Tab.snow)
+                    Text("Lights").tag(TabSelection.Tab.lights)
                     Text("Helper").tag(TabSelection.Tab.helper)
                 }
                 .buttonSizing(.flexible)
@@ -33,10 +34,11 @@ struct Panel: View {
         .fixedSize()
     }
 
-    /// Both pages are always laid out, so the panel keeps its size when switching.
+    /// All pages are always laid out, so the panel keeps its size when switching.
     private var pages: some View {
         ZStack(alignment: .top) {
             SnowPage(settings: settings).shownOnly(when: tabs.selected == .snow)
+            LightsPage(settings: settings).shownOnly(when: tabs.selected == .lights)
             HelperPage(settings: settings, sendSweeper: sendSweeper).shownOnly(when: tabs.selected == .helper)
         }
     }
@@ -51,7 +53,7 @@ struct Panel: View {
 
 /// An object because `@State` only compiles with Xcode installed.
 private final class TabSelection: ObservableObject {
-    enum Tab { case snow, helper }
+    enum Tab { case snow, lights, helper }
     @Published var selected = Tab.snow
 }
 
@@ -91,6 +93,53 @@ private struct SnowPage: View {
                             pictureSize: 9 + 5 * CGFloat(size.rawValue), height: 36,
                             isSelected: settings.flakeSize == size) { settings.flakeSize = size }
             }
+        }
+    }
+}
+
+private struct LightsPage: View {
+    @ObservedObject var settings: Settings
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SwitchRow("Fairy lights on windows", symbol: "lightbulb.fill", isOn: $settings.hasFairyLights)
+            Group {
+                PanelSection("Style") { stylePicker }
+                PanelSection("Bulb size") { SegmentedOptions("Bulb size", selection: $settings.lightSize) }
+                PanelSection("Twinkle") { SegmentedOptions("Twinkle", selection: $settings.twinkle) }
+                PanelSection("Sides") { sidePicker }
+            }
+            .dimmed(unless: settings.hasFairyLights)
+            Text("Needs snow, in front of windows.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity)
+                .opacity(settings.isSnowingOverWindows ? 0 : 1)
+        }
+    }
+
+    private var stylePicker: some View {
+        HStack(spacing: 8) {
+            ForEach(LightStyle.allCases, id: \.self) { style in
+                PictureTile(name: style.title, picture: FairyLightArt.sample(of: style), pictureSize: 38, height: 42,
+                            isSelected: settings.lightStyle == style) { settings.lightStyle = style }
+            }
+        }
+    }
+
+    private var sidePicker: some View {
+        HStack(spacing: 8) {
+            sideTile("Top", .top)
+            sideTile("Bottom", .bottom)
+            sideTile("Left", .left)
+            sideTile("Right", .right)
+        }
+    }
+
+    private func sideTile(_ name: String, _ side: WindowSides) -> some View {
+        PictureTile(name: name, picture: FairyLightArt.windowPicture(lit: side), pictureSize: 28, height: 36,
+                    isSelected: settings.lightSides.contains(side)) {
+            settings.lightSides.formSymmetricDifference(side)
         }
     }
 }

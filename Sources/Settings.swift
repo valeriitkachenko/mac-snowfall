@@ -4,18 +4,20 @@ import Foundation
 /// Everything the user can change. All of it is remembered between launches except
 /// `isSnowing`: opening the app always starts the snow.
 final class Settings: ObservableObject {
-    enum Change { case snow, sweeper }
+    enum Change { case snow, lights, sweeper }
 
     private enum Key: String {
         case style, flakeSize, amount, wind, animal
+        case hasFairyLights, lightStyle, lightSize, twinkle, lightSides
         case snowsOnWindows = "onWindows"
         case staysBehindWindows = "desktopOnly"
         case sweepsWindows = "raccoon"
 
         var change: Change {
             switch self {
+            case .style, .flakeSize, .amount, .wind, .snowsOnWindows, .staysBehindWindows: .snow
+            case .hasFairyLights, .lightStyle, .lightSize, .twinkle, .lightSides: .lights
             case .sweepsWindows, .animal: .sweeper
-            default: .snow
             }
         }
     }
@@ -43,6 +45,21 @@ final class Settings: ObservableObject {
     @Published var staysBehindWindows = false {
         didSet { save(staysBehindWindows, as: .staysBehindWindows, replacing: oldValue) }
     }
+    @Published var hasFairyLights = true {
+        didSet { save(hasFairyLights, as: .hasFairyLights, replacing: oldValue) }
+    }
+    @Published var lightStyle = LightStyle.classic {
+        didSet { save(lightStyle, as: .lightStyle, replacing: oldValue) }
+    }
+    @Published var lightSize = LightSize.medium {
+        didSet { save(lightSize, as: .lightSize, replacing: oldValue) }
+    }
+    @Published var twinkle = Twinkle.gentle {
+        didSet { save(twinkle, as: .twinkle, replacing: oldValue) }
+    }
+    @Published var lightSides = WindowSides.all {
+        didSet { save(lightSides, as: .lightSides, replacing: oldValue) }
+    }
     @Published var sweepsWindows = true {
         didSet { save(sweepsWindows, as: .sweepsWindows, replacing: oldValue) }
     }
@@ -53,6 +70,10 @@ final class Settings: ObservableObject {
     var isSnowingOverWindows: Bool { isSnowing && !staysBehindWindows }
     var isSnowGatheringOnWindows: Bool { isSnowingOverWindows && snowsOnWindows }
 
+    var lightsLook: LightsLook {
+        LightsLook(style: lightStyle, size: lightSize, twinkle: twinkle, sides: lightSides)
+    }
+
     private let store = UserDefaults.standard
 
     init() {
@@ -62,6 +83,11 @@ final class Settings: ObservableObject {
         wind = saved(.wind) ?? wind
         snowsOnWindows = saved(.snowsOnWindows) ?? snowsOnWindows
         staysBehindWindows = saved(.staysBehindWindows) ?? staysBehindWindows
+        hasFairyLights = saved(.hasFairyLights) ?? hasFairyLights
+        lightStyle = saved(.lightStyle) ?? lightStyle
+        lightSize = saved(.lightSize) ?? lightSize
+        twinkle = saved(.twinkle) ?? twinkle
+        lightSides = saved(.lightSides) ?? lightSides
         sweepsWindows = saved(.sweepsWindows) ?? sweepsWindows
         animal = saved(.animal) ?? animal
     }
@@ -70,11 +96,12 @@ final class Settings: ObservableObject {
         store.object(forKey: key.rawValue) as? Bool
     }
 
-    private func saved<Option: SnowOption>(_ key: Key) -> Option? {
+    private func saved<Option: RawRepresentable>(_ key: Key) -> Option? where Option.RawValue == Int {
         (store.object(forKey: key.rawValue) as? Int).flatMap(Option.init(rawValue:))
     }
 
-    private func save<Option: SnowOption>(_ option: Option, as key: Key, replacing old: Option) {
+    private func save<Option: RawRepresentable & Equatable>(_ option: Option, as key: Key, replacing old: Option)
+        where Option.RawValue == Int {
         save(option.rawValue, as: key, replacing: old.rawValue)
     }
 

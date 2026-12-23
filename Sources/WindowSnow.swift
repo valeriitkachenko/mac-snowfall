@@ -42,8 +42,7 @@ final class WindowSnow {
             hosts.forEach { $0.hideGround(behind: frames) }
             guard showsDrifts else { return }
             for (order, window) in windows.enumerated() {
-                guard let host = hosts.max(by: { $0.overlap(with: window.frame) < $1.overlap(with: window.frame) }),
-                      host.overlap(with: window.frame) > 0 else { continue }
+                guard let host = hosts.mostCovered(by: window.frame) else { continue }
                 let drift = drifts[window.id] ?? WindowDrift(windowWidth: window.frame.width)
                 drifts[window.id] = drift
                 drift.lastSeen = Date()
